@@ -121,7 +121,7 @@ info(s,"Pancarte de manifestant. Les slogans, faits main au carton et au feutre,
 g.add(new THREE.AmbientLight(0x404050,.6));
 const fl=mk(new THREE.PlaneGeometry(80,80),0x15161a,{roughness:.35});fl.rotation.x=-Math.PI/2;g.add(fl);
 const st=mk(new THREE.BoxGeometry(14,.5,7),0x1d1e22);st.position.set(0,.25,-8);g.add(st);
-const bk=sign("",24,10,"#000","#fff","bold 40px Georgia",["Aujourd’hui, Apple","réinvente le téléphone."]);bk.position.set(0,8,-14);g.add(bk);
+
 const body=mk(new THREE.BoxGeometry(2.3,4.5,.3),0x9a9ca0,{metalness:.8,roughness:.3});
 const c=document.createElement("canvas");c.width=230;c.height=450;const x=c.getContext("2d");x.fillStyle="#1b2a44";x.fillRect(0,0,230,450);
 const cols=["#4ad060","#3a8ae8","#ff9a1a","#e8e8e8","#e84a4a","#f0d030","#8a5ae0","#40c8d8"];
@@ -134,7 +134,7 @@ anim.push(t=>ph.rotation.y=Math.sin(t*.5)*.6);
 const spot=new THREE.SpotLight(0xffffff,2.4,40,.5,.5);spot.position.set(0,14,2);spot.target=ph;g.add(spot,spot.target);
 const ic=[];for(let i=0;i<10;i++){const m=mk(new THREE.BoxGeometry(.8,.8,.15),new THREE.Color(cols[i%8]),{emissive:new THREE.Color(cols[i%8]),emissiveIntensity:.4});m.userData.i=i;g.add(m);ic.push(m);info(m,"Des icônes tactiles à la place des touches. Une idée simple qui a changé notre façon d’utiliser un téléphone.")}
 anim.push(t=>ic.forEach(m=>{const a=t*.4+m.userData.i*.63;m.position.set(Math.cos(a)*6,3.4+Math.sin(a*2)*1.4,-8+Math.sin(a)*3);m.rotation.y=a}));
-for(let r=0;r<5;r++)for(let k=-5;k<=5;k++){const s=mk(new THREE.BoxGeometry(.8,.7,.8),0x3a1d22);s.position.set(k*1.5,.35,2+r*2);g.add(s);const b=mk(new THREE.BoxGeometry(.8,.8,.15),0x3a1d22);b.position.set(k*1.5,.8,2.4+r*2);g.add(b)}
+
 const t=sign("",9,1.4,"#000","#bbb","30px ui-monospace",["9 JANVIER 2007","MACWORLD, SAN FRANCISCO"]);t.position.set(0,.8,-4.3);t.rotation.x=-.5;g.add(t);
 })();
 
@@ -326,6 +326,93 @@ function woodFloor(mesh){
  for(let i=0;i<pos.count;i++)uv.setXY(i,pos.getX(i)/4,pos.getZ(i)/2);uv.needsUpdate=true;
  mesh.material=new THREE.MeshStandardMaterial({map:t,color:0xffffff,roughness:.56,metalness:0,bumpMap:t,bumpScale:.018});
 }
+// V11 : décors exclusifs aux deux expositions, sans modifier le hall.
+function exhibitV11(){
+ const a=rooms[1],b=rooms[3];
+ const B=(g,x,y,z,w,h,d,c,lit=false)=>box(g,x,y,z,w,h,d,c,lit);
+ const panel=(g,x,y,z,w,h,bg,fg,lines,rot=0)=>{const m=sign('',w,h,bg,fg,'bold 34px Arial',lines);m.position.set(x,y,z);m.rotation.y=rot;g.add(m);return m};
+ const wall=(g,x,y,z,w,h,d,c)=>finish(B(g,x,y,z,w,h,d,c),'wall');
+ a.userData.fog=.009;a.add(new THREE.HemisphereLight(0x9daac0,0x44332e,.75));
+ wall(a,0,5,-15,28,10,.3,0x24252a);for(const side of [-1,1]){wall(a,side*13,5,0,.3,10,30,0x33343a);for(let z=-12;z<15;z+=3){B(a,side*12.8,4,z,.15,7,2.7,0x202126);B(a,side*12.65,.3,z,.06,.12,2.5,0xc18a52,true)}}
+ finish(B(a,0,10,0,28,.2,30,0x292a30),'ceiling');
+ // auditorium : moquette, sièges rembourrés et allée centrale
+ const carpet=document.createElement('canvas');carpet.width=carpet.height=256;const cx=carpet.getContext('2d');cx.fillStyle='#27252b';cx.fillRect(0,0,256,256);for(let i=0;i<18000;i++){cx.fillStyle=i%2?'#302e34':'#211f25';cx.fillRect(Math.random()*256,Math.random()*256,2,2)}const ct=new THREE.CanvasTexture(carpet);ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(18,18);const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,30),new THREE.MeshStandardMaterial({map:ct,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=.025;a.add(floor);
+ for(let r=0;r<5;r++)for(let k=-5;k<=5;k++){if(k===0)continue;const x=k*1.5,z=2+r*2;B(a,x,.48,z,.88,.18,.82,0x632f37);B(a,x,.93,z+.4,.88,.75,.19,0x542a32);for(const q of [-1,1]){B(a,x+q*.48,.62,z,.10,.12,.8,0x24252a);B(a,x+q*.35,.22,z,.08,.42,.08,0x33343a)}}
+ for(let z=-2;z<14;z+=1.3)for(const x of [-.85,.85])B(a,x,.045,z,.10,.025,.32,0xcaa16b,true);
+ for(const x of [-8,8]){B(a,x,8.7,-6,.45,.45,8,0x22242a);for(let z=-9;z<=-3;z+=3){const m=new THREE.SpotLight(0xe4edff,1.3,25,.32,.6);m.position.set(x,8.5,z);m.target.position.set(x*.35,.4,-8);a.add(m,m.target);B(a,x,8.4,z,.35,.4,.35,0x44464b)}}
+ for(const x of [-8,8]){B(a,x,1.6,-10,1.1,2.6,.8,0x16171b);for(let y=.8;y<2.8;y+=.65){const sp=mk(new THREE.CylinderGeometry(.31,.31,.05,24),0x34363b);sp.rotation.x=Math.PI/2;sp.position.set(x,y,-9.56);a.add(sp)}}
+ const slides=[['Un iPod. Un téléphone.','Un navigateur Internet.'],['9 janvier 2007','Un seul appareil.'],['iPhone','Une nouvelle interface tactile.']];
+ const screen=panel(a,0,7.8,-13.7,22,6,'#08090c','#f3f4f6',slides[0]);info(screen,'Reconstitution graphique de la présentation Macworld, et non une vidéo d’archive.');let last=-1;anim.push(t=>{if(cur!==1)return;const i=Math.floor(t/8)%slides.length;if(i!==last){last=i;screen.material.map.dispose();screen.material.map=tex('',1024,280,'#08090c','#f3f4f6','bold 48px Arial',slides[i]);screen.material.needsUpdate=true}});
+ // pharmacie : faux plafond, carrelage, mobilier et signalétique sanitaire
+ b.add(new THREE.HemisphereLight(0xf4fbff,0xb4c2bd,.65));
+ finish(B(b,0,7.9,0,26,.2,24,0xe5e8e7),'ceiling');
+ for(let x=-9;x<=9;x+=6)for(let z=-6;z<=6;z+=6)fixture(b,x,7.65,z,0,3.8);
+ const tile=document.createElement('canvas');tile.width=tile.height=256;const tx=tile.getContext('2d');tx.fillStyle='#a5afae';tx.fillRect(0,0,256,256);tx.fillStyle='#e3e7e5';tx.fillRect(3,3,250,250);for(let i=0;i<4500;i++){tx.fillStyle='rgba(100,115,110,.07)';tx.fillRect(Math.random()*256,Math.random()*256,2,2)}const tt=new THREE.CanvasTexture(tile);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.repeat.set(26,24);const tf=new THREE.Mesh(new THREE.PlaneGeometry(26,24),new THREE.MeshStandardMaterial({map:tt,bumpMap:tt,bumpScale:.012,roughness:.48}));tf.rotation.x=-Math.PI/2;tf.position.y=.008;b.add(tf);
+ for(const side of [-1,1]){B(b,side*12.8,1.1,0,.12,.22,23,0x267d68);for(let z=-5;z<=5;z+=5){B(b,side*11.9,.55,z,1.2,1.1,2.7,0xe7e9e5);B(b,side*11.9,1.13,z,1.35,.12,2.8,0x647d77);for(let k=0;k<5;k++)B(b,side*11.9,1.4,z-1+k*.45,.45,.42,.28,[0xf4f4f4,0x8db6bc,0xc5d8a4][k%3])}}
+ for(const x of [-3,3]){B(b,x,1.65,-4,.07,3.3,3.4,0xd4e3df);B(b,x,3.35,-4,.13,.12,3.5,0x427b70)}
+ for(const x of [-6,0,6]){B(b,x, .85,-6,2.1,1.7,.8,0xe6e9e8);B(b,x,1.75,-6,2.2,.12,.9,0x557c73);B(b,x,1.98,-6,.65,.36,.45,0xf5f5f0);B(b,x+.65,1.96,-6,.18,.3,.18,0x80b6c4);panel(b,x,3.65,-6,2.3,.55,'#1c6558','#ffffff',['DÉPISTAGE '+(x/6+2)])}
+ const desk=B(b,-6, .65,5,4,1.3,1.1,0xe8ece9);B(b,-6,1.34,5,4.2,.12,1.2,0x387c6c);const glass=mk(new THREE.BoxGeometry(3.8,1.1,.035),0xc7e9ed,{transparent:true,opacity:.22,depthWrite:false});glass.position.set(-6,1.95,5);b.add(glass);info(desk,'Accueil : pendant la pandémie, les protections en plexiglas se multiplient dans les commerces.');
+ const posters=[['PORT DU MASQUE','Protégeons-nous'],['DISTANCE','Respectez les marquages'],['HYGIÈNE DES MAINS','Gel hydroalcoolique']];posters.forEach((v,i)=>{const m=panel(b,-12.7,2.8,-5+i*4,2.8,1.4,'#eaf4f1','#205e53',v,Math.PI/2);info(m,v.join(' — '))});
+ for(let i=0;i<4;i++){const z=3+i*1.6;B(b,3,.48,z,.06,.96,.06,0x626e70);B(b,3,.03,z,.38,.06,.38,0x626e70);if(i<3)B(b,3,.88,z+.8,.045,.08,1.6,0x256b62)}
+}
+exhibitV11();
+// V12 — additions locales, sans toucher aux portes ni aux scènes V11.
+(function enhanceV12(){
+ const B=box, P=(g,x,y,z,w,h,lines,bg='#17232b',fg='#e8f0f3',rot=0)=>{const m=sign('',w,h,bg,fg,'bold 32px Arial',lines);m.position.set(x,y,z);m.rotation.y=rot;g.add(m);return m};
+ const floor=(g,w,d,x,z,c,y=.06)=>{const m=flat(g,new THREE.PlaneGeometry(w,d),c,y);m.position.set(x,y,z);return m};
+ const cyl=(g,x,y,z,r,h,c)=>{const m=mk(new THREE.CylinderGeometry(r,r,h,16),c);m.position.set(x,y,z);g.add(m);return m};
+ const tree=(g,x,z)=>{cyl(g,x,1.3,z,.17,2.6,0x64503b);for(let i=0;i<3;i++){const m=mk(new THREE.SphereGeometry(1.05,10,8),0x52654b);m.position.set(x+Math.sin(i*2)*.6,2.8+i*.35,z+Math.cos(i*2)*.5);g.add(m)}};
+ const a=rooms[0];a.add(new THREE.HemisphereLight(0xb9c7dc,0x54483a,.65));
+ for(let i=0;i<32;i++){const t=i*Math.PI/16;const m=floor(a,.13,1.2,Math.cos(t)*18,Math.sin(t)*18,0xd4d0b9);m.rotation.z=-t;}
+ for(let i=0;i<24;i++){const t=i*Math.PI/12;const m=B(a,Math.cos(t)*5.35,.17,Math.sin(t)*5.35,1.38,.22,.38,i%2?0xa9a7a0:0xd3d0c8);m.rotation.y=-t-Math.PI/2;}
+ for(const x of [-21,21])for(const z of [-17,-5,7])tree(a,x,z);
+ for(const x of [-17,17]){cyl(a,x,3,-10,.09,6,0x5c6265);B(a,x,6,-10,.8,.16,.35,0xded7bc,true);const l=new THREE.PointLight(0xffd7a0,.8,18);l.position.set(x,5.8,-10);a.add(l)}
+ for(const x of [-13,13]){B(a,x,.85,-17,3,.12,1.1,0x8c7153);for(const q of [-1,1])B(a,x+q*1.25,.4,-17,.1,.8,.85,0x51514d);for(let i=0;i<4;i++){cyl(a,x-1+i*.55,1.02,-17,.09,.22,0xe5ddd0)}}
+ P(a,0,2.5,-21,5,1.5,['NOVEMBRE 2018','Un rond-point français'],'#e5dfcf','#292722');
+ const s=rooms[2];s.userData.fog=.012;s.add(new THREE.HemisphereLight(0x9eb7c9,0x303943,.7));
+ floor(s,32,32,0,0,0x202a33,-.025);for(const x of [-16,16]){finish(B(s,x,4,0,.2,8,32,0x49535c),'wall');for(let z=-12;z<=8;z+=4){B(s,x*.91,1.5,z,1.1,3,2.2,0x20272e);for(let y=.4;y<2.8;y+=.32){B(s,x*.91+(x<0?.57:-.57),y,z,.025,.18,1.9,0x35434d);B(s,x*.91+(x<0?.59:-.59),y,z+.72,.035,.045,.09,0x65b9a2,true)}}}
+ finish(B(s,0,4,-16,32,8,.2,0x424c55),'wall');for(const x of [-10,10]){B(s,x,.85,5,4,.12,1.3,0x737e85);for(const q of [-1,1])B(s,x+q*1.7,.42,5,.12,.84,1,0x41494e);for(let k=-1;k<=1;k++){B(s,x+k*1.2,1.5,4.6,1.12,.8,.12,0x111820);const m=P(s,x+k*1.2,1.5,4.67,1.02,.68,[['ARCHIVES','JUIN 2013'],['PRISM','DOCUMENTS'],['VIE PRIVÉE','DÉBAT PUBLIC']][k+1]);info(m,'Reconstitution pédagogique : les révélations de 2013 ont ouvert un débat sur la surveillance et la protection de la vie privée.')}}
+ P(s,0,5,-15.8,12,1.2,['2013 / LES ARCHIVES DE LA SURVEILLANCE']);
+ const st=rooms[4];for(let i=0;i<12;i++){const t=i*Math.PI/6;const x=Math.cos(t)*43,z=Math.sin(t)*31;const m=B(st,x,15.8,z,7,.35,2.4,0xc0c7d0);m.rotation.y=-t;const f=B(st,x,15.55,z,6,.12,1.8,0xf0f0e6,true);f.rotation.y=-t;}
+ for(const x of [-8,8]){B(st,x,3,-19,.2,6,.2,0x8b9299);const m=P(st,x,6,-19,7,2,['PARIS 2024','ATHLÉTISME'],'#30234d','#ffffff');info(m,'Les épreuves olympiques et paralympiques sont représentées dans cette scène stylisée.');}
+ for(let i=0;i<8;i++){const m=floor(st,1.2,.12,0,-10.4-i*.72,0xffffff,.075);m.rotation.z=Math.PI/2;}
+ const h=rooms[5];woodFloor(B(h,0,-.08,0,26,.17,22,0x9b8064));finish(B(h,0,8,0,26,.2,22,0xe4ded3),'ceiling');for(const x of [-8,0,8])fixture(h,x,7.8,0,0,3.2);h.add(new THREE.HemisphereLight(0xfff0db,0x887968,.55));
+ for(const z of [-3.6,-2,-.4])B(h,6.35,.55,z,1.05,.14,1.35,0x64748e);for(const z of [-4.3,.3])B(h,6.2,.75,z,1.25,.45,.28,0x465775);
+ B(h,9,.55,-2,1.7,.12,2.1,0x92745a);B(h,9,.64,-2,.55,.06,.75,0x3e454b);cyl(h,9.5,.75,-2.5,.11,.2,0xe5e0d8);
+ for(let i=0;i<5;i++){B(h,-10+i*1.65,.53,-7.91,1.52,.83,.035,0xd1c9bb);B(h,-10+i*1.65,.8,-7.87,.42,.045,.045,0x666a6a)}
+ P(h,0,4,-8.86,5,1.3,['2031','SCÉNARIO PROSPECTIF'],'#e1d8ca','#38342e');
+ const city=rooms[6];city.userData.fog=.008;for(let i=-5;i<=5;i++){if(i===0)continue;for(let j=-5;j<=5;j++){if(Math.abs(i)+Math.abs(j)<3)continue;const x=i*14,z=j*14;floor(city,.1,2,x,z+3,0x8094a4,.055);floor(city,2,.1,x+3,z,0x8094a4,.055)}}
+ for(let i=0;i<8;i++){const t=i*Math.PI/4,x=Math.cos(t)*13,z=Math.sin(t)*13;if(z>10&&Math.abs(x)<4)continue;cyl(city,x,1.8,z,.08,3.6,0x607382);B(city,x,3.6,z,.6,.1,.35,0xb6dbe2,true);if(i%2===0){B(city,x*.85,.35,z*.85,1.7,.12,.55,0x536d78);for(const q of [-1,1])B(city,x*.85+q*.6,.17,z*.85,.1,.34,.45,0x536d78)}}
+ P(city,0,2.4,-12,5,1.3,['2040 / MOBILITÉ','SCÉNARIO PROSPECTIF']);
+})();
+
+// V13 — local materials and historical interpretation. Hall untouched.
+(function enhanceV13(){
+ const B=box;
+ const grain=surface('wall'); grain.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ function mat(m,kind,color){finish(m,kind);if(color!==undefined)m.material.color.setHex(color);m.material.bumpScale=.009;m.material.roughness=.91;m.material.metalness=0;}
+ function board(g,x,y,z,w,h,title,lines,rot=0){
+ const c=document.createElement('canvas');c.width=1024;c.height=640;const ctx=c.getContext('2d');ctx.fillStyle='#18242d';ctx.fillRect(0,0,1024,640);ctx.fillStyle='#7faeb6';ctx.fillRect(0,0,1024,12);ctx.font='bold 46px Arial';ctx.fillText(title,48,85);ctx.font='32px Arial';ctx.fillStyle='#e6ecee';let yy=155;for(const line of lines){ctx.fillText(line,48,yy);yy+=54;}ctx.font='24px Arial';ctx.fillStyle='#9fb4bf';ctx.fillText('HUMANITY 2046  /  ARCHIVES & CONTEXTE',48,600);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=rot;g.add(m);info(m,title+' — '+lines.join(' '));return m;}
+ // Balance only exhibition lights, not the gallery. Preserve all animation callbacks.
+ const factors=[.78,.78,.85,.48,.68,.34,.8, .8];
+ rooms.forEach((g,i)=>{g.traverse(o=>{if(o.isLight)o.intensity*=factors[i];if(!o.isMesh||!o.material.isMeshStandardMaterial)return;const m=o.material;m.roughness=Math.max(m.roughness,.68);if(m.emissiveIntensity>1)m.emissiveIntensity=.85;const p=o.geometry.parameters||{};if(o.geometry.type==='BoxGeometry'&&p.height>=5&&Math.min(p.width,p.depth)<=.35&&!m.map)mat(o,'wall');if(i===0&&o.geometry.type==='CircleGeometry'&&p.radius>=25){m.map=grain;m.bumpMap=grain;m.bumpScale=.014;m.roughness=1;} });});
+ const h=rooms[5];h.traverse(o=>{if(!o.isMesh||!o.material.isMeshStandardMaterial)return;const p=o.geometry.parameters||{};if(p.height===8&&Math.min(p.width||99,p.depth||99)<.3)mat(o,'wall',0x9b9487);if(p.width===26&&p.depth===22&&p.height===.2)mat(o,'ceiling',0xa8a39a);if(o.material.map&&p.width===26&&p.depth===22&&p.height===.17){o.material.roughness=.93;o.material.bumpScale=.008;} });
+ // The original plane overlays the wooden slab: remove it, lift the textured slab slightly.
+ h.children.filter(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===26&&o.geometry.parameters.height===22).forEach(o=>o.visible=false);
+ for(const x of [-12.85,12.85])B(h,x,.12,0,.06,.24,17,0x514b43);B(h,0,.12,-8.86,26,.24,.06,0x514b43);
+ // Recessed-looking window and curtains, without blocking the circulation.
+ B(h,-5,4.6,-8.84,5.2,2.4,.05,0x4c555b);const win=B(h,-5,4.6,-8.80,4.9,2.12,.025,0x91a6b0,true);for(const x of [-7.45,-5,-2.55])B(h,x,4.6,-8.76,.08,2.15,.06,0x4c555b);B(h,-5,4.6,-8.76,4.9,.07,.06,0x4c555b);
+ board(h,4,3.3,-8.85,4,2.5,'2031 — Un foyer assisté',['Scénario fictif, non une prédiction.','Ménage et assistance domestique.','Enjeux : coût, sécurité, autonomie,','vie privée et accès aux technologies.']);
+ const s=rooms[2];board(s,-10,3.6,-15.75,5.6,3.5,'PRISM',['Révélé en juin 2013.','Collecte auprès de fournisseurs','de services électroniques américains.','Cadre : section 702 du FISA.','Cibles étrangères hors des États-Unis.']);board(s,0,3.6,-15.75,5.6,3.5,'UPSTREAM',['Collecte sur les infrastructures','de communication Internet.','Les communications de tiers peuvent','aussi être recueillies.']);board(s,10,3.6,-15.75,5.6,3.5,'XKEYSCORE',['Outil de recherche et d’analyse','dans des données déjà collectées.','Révélations publiées en juillet 2013.']);
+ board(s,-15.75,3.5,10,5,3.1,'2013 — Les révélations',['Edward Snowden transmet des archives','à des journalistes.','Le Guardian et le Washington Post','publient les premières révélations.','Débat : sécurité et libertés civiles.'],Math.PI/2);
+ board(s,15.75,3.5,10,5,3.1,'Après les révélations',['2015 : USA FREEDOM Act.','Fin du programme de collecte massive','de métadonnées téléphoniques sous','sa forme antérieure (section 215).','Les autres programmes ne cessent pas.'],-Math.PI/2);
+ const a=rooms[0];board(a,-16,2.1,-19,5,3.1,'17 novembre 2018',['Mobilisation contre la hausse prévue','des taxes sur les carburants.','Puis revendications de pouvoir d’achat','et de représentation démocratique.','Reconstitution, pas une archive.']);
+ const p=rooms[1];board(p,-12.7,2.8,-4,4.5,2.8,'Le premier iPhone',['Présenté le 9 janvier 2007.','Commercialisé aux États-Unis le 29 juin.','Écran multitactile de 3,5 pouces.','L’App Store arrive en 2008.'],Math.PI/2);
+ const c=rooms[3];board(c,12.65,3.3,1,4.4,2.75,'Dépistage et pandémie',['Mars 2020 : pandémie déclarée.','La RT-PCR détecte l’ARN viral.','Les pharmacies proposent notamment','des tests antigéniques à partir de 2020.','Scène composite de la période.'],-Math.PI/2);
+ const st=rooms[4];board(st,0,3.1,-18,6,3.75,'Paris 2024',['JO : 26 juillet – 11 août.','Jeux paralympiques : 28 août – 8 sept.','Le Stade de France accueille notamment','les épreuves d’athlétisme.','Reconstitution stylisée.']);
+ const city=rooms[6];board(city,8,2.2,-11,5,3.1,'2040 — Ville automatisée',['Scénario prospectif fictif.','Robots de service et mobilité aérienne.','Enjeux : bruit, énergie, réglementation,','sécurité et partage de l’espace public.']);
+})();
+
 function oct(g,y,c){const m=mk(new THREE.CylinderGeometry(A/Math.cos(Math.PI/8),A/Math.cos(Math.PI/8),.16,8),c);m.rotation.y=Math.PI/8;m.position.y=y;g.add(m);if(y<0)woodFloor(m);else finish(m,"ceiling")}
 function ring(g,r,y,c){const m=new THREE.Mesh(new THREE.RingGeometry(r-.035,r+.035,64),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=y;g.add(m)}
 function portal(g,label,year){box(g,-1.85,1.8,0,.24,3.6,.32,dark);box(g,1.85,1.8,0,.24,3.6,.32,dark);box(g,0,3.65,0,3.95,.35,.32,dark);for(const x of [-1.68,1.68])box(g,x,1.8,-.19,.045,3.5,.04,burgundy,true);box(g,0,3.48,-.19,3.4,.045,.04,burgundy,true);const panels=[-1,1].map(k=>{const m=finish(box(g,k*.85,1.72,0,1.69,3.4,.16,0xa4a9ad),"metal");box(m,0,0,-.09,.025,3.1,.025,burgundy,true);return m});const title=sign('',4.5,.9,'#414e55','#e5f5f5','bold 34px Georgia',[label,year]);title.position.set(0,4.35,-.18);title.rotation.y=Math.PI;g.add(title);return panels}
