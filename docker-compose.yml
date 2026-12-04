@@ -1,0 +1,7 @@
+services:
+  web:
+    build: .
+    container_name: nuit-info-2026
+    ports:
+      - "5005:5005"
+    restart: unless-stopped
